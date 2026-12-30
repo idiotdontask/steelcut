@@ -32,14 +32,24 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-      - name: Generate Android Launcher Icons from public/icon.svg
+
+      - name: Generate Android Launcher Icons
         run: |
           sudo apt-get update && sudo apt-get install -y librsvg2-bin
-          mkdir -p assets
-                   rsvg-convert -w 1024 -h 1024 public/icon.svg -o assets/logo.png
+          mkdir -p public assets
+          cat << 'EOF' > public/icon.svg
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <rect width="512" height="512" fill="#141517"/>
+            <circle cx="256" cy="256" r="132" fill="none" stroke="#f4f4f2" stroke-width="34"/>
+            <line x1="128" y1="384" x2="384" y2="128" stroke="#141517" stroke-width="46" stroke-linecap="round"/>
+            <line x1="148" y1="364" x2="364" y2="148" stroke="#e63946" stroke-width="26" stroke-linecap="round"/>
+          </svg>
+          EOF
+          rsvg-convert -w 1024 -h 1024 public/icon.svg -o assets/logo.png
           cp assets/logo.png assets/icon-only.png
           cp assets/logo.png assets/splash.png
           npx -y @capacitor/assets generate --android --iconBackgroundColor '#141517' --iconBackgroundColorDark '#141517' --splashBackgroundColor '#141517' --splashBackgroundColorDark '#141517'
+
       - name: Build Debug APK
         working-directory: android
         run: |
