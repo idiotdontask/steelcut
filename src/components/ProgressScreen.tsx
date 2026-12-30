@@ -38,7 +38,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
     [weights]
   );
 
-  // 7-day rolling average
   const chartData = useMemo(() => {
     return sorted.map((entry, idx) => {
       const windowSlice = sorted.slice(Math.max(0, idx - 6), idx + 1);
@@ -59,6 +58,9 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
     return chartData;
   }, [chartData, range]);
 
+  const latestAvg = chartData.length > 0 ? chartData[chartData.length - 1].avg7 : settings.startWeightKg;
+  const totalLost = Number((settings.startWeightKg - latestAvg).toFixed(1));
+
   const goalWeight = settings.phase === 'phase2' ? 85 : settings.juneTarget === '100' ? 100 : 102;
   const kgToGoal = Math.max(0, Number((latestAvg - goalWeight).toFixed(1)));
   const totalPhaseSpan = Math.max(1, settings.startWeightKg - goalWeight);
@@ -67,7 +69,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
   const june1 = new Date('2027-06-01T00:00:00');
   const daysToJune = Math.max(0, Math.ceil((june1.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
 
-  // 14-day consistency chain
   const last14Days = useMemo(() => {
     const days: { key: string; hit: boolean; partial: boolean }[] = [];
     const today = new Date();
@@ -90,10 +91,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
 
   const hitsIn14 = last14Days.filter((d) => d.hit).length;
 
-  const latestAvg = chartData.length > 0 ? chartData[chartData.length - 1].avg7 : settings.startWeightKg;
-  const totalLost = Number((settings.startWeightKg - latestAvg).toFixed(1));
-
-  // Weekly pace (compare latest 7d avg vs 7 days earlier if available)
   const weeklyRate = useMemo(() => {
     if (chartData.length < 2) return 0;
     const latest = chartData[chartData.length - 1];
@@ -104,7 +101,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
     return Number((((latest.avg7 - earlier.avg7) / days) * 7).toFixed(2));
   }, [chartData]);
 
-  // Smart Stall Detector: < 0.2 kg drop over 14 consecutive days
   const isStalled = useMemo(() => {
     if (chartData.length < 14) return false;
     const latest = chartData[chartData.length - 1];
@@ -197,7 +193,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
         </form>
       )}
 
-      {/* KPI Row */}
       <div className="grid grid-cols-2 gap-2.5">
         <div className="rounded-2xl p-4 bg-[#1e2024] border border-[#2a2d33]">
           <div className="text-xs text-[#8a8f98]">7-Day Average</div>
@@ -218,7 +213,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
         </div>
       </div>
 
-      {/* Smart Stall Detector */}
       {isStalled && (
         <div className="rounded-2xl p-4 bg-[#e63946]/15 border border-[#e63946]/50 space-y-1">
           <div className="flex items-center gap-2 text-xs font-bold text-[#e63946]">
@@ -231,7 +225,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
         </div>
       )}
 
-      {/* Recharts Weight Trend */}
       <div className="rounded-2xl p-4 bg-[#1e2024] border border-[#2a2d33] space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -328,7 +321,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
         </div>
       </div>
 
-      {/* Next Milestone Motivation Card */}
       <div className="rounded-2xl p-4 bg-[#f4f4f2] text-[#141517] space-y-2.5">
         <div className="flex items-baseline justify-between">
           <div>
@@ -352,7 +344,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
         </div>
       </div>
 
-      {/* 14-Day Consistency Chain */}
       <div className="rounded-2xl p-4 bg-[#1e2024] border border-[#2a2d33] space-y-2.5">
         <div className="flex items-center justify-between text-xs">
           <span className="font-semibold text-[#8a8f98]">14-Day Consistency</span>
@@ -375,7 +366,6 @@ export const ProgressScreen: React.FC<ProgressScreenProps> = ({
         </div>
       </div>
 
-      {/* Milestone Timeline */}
       <div className="rounded-2xl p-4 bg-[#1e2024] border border-[#2a2d33] space-y-3">
         <div className="text-xs font-semibold text-[#8a8f98]">Milestones</div>
         <div className="space-y-3">
